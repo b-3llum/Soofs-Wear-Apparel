@@ -17,34 +17,25 @@ const { MongoClient } = require("mongodb");
 const app = express();
 app.use(bodyParser.json());
 
-// ----------------------------------------------------------------------------
-// Server configuration
-// Contributor: Moussa Toure
-// ----------------------------------------------------------------------------
+// ── Server configuration ── Contributor: Moussa Toure ─────────────────────────
 const port = 3003;
 const ipAddress = '130.203.136.203';
 
-// HTTPS options
 const options = {
-  key: fs.readFileSync('/data/ist256-fa26.key'),
+  key:  fs.readFileSync('/data/ist256-fa26.key'),
   cert: fs.readFileSync('/data/ist256-fa26.cert'),
 };
 
-// Enable CORS for all routes
+// CORS — allow all origins so the frontend pages can call the API
 app.use((req, res, next) => {
   res.header('Access-Control-Allow-Origin', '*');
   res.header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
   res.header('Access-Control-Allow-Headers', 'Content-Type');
-  if (req.method === 'OPTIONS') {
-    return res.sendStatus(200);
-  }
+  if (req.method === 'OPTIONS') return res.sendStatus(200);
   next();
 });
 
-// ----------------------------------------------------------------------------
-// MongoDB connection
-// Contributor: Moussa Toure
-// ----------------------------------------------------------------------------
+// ── MongoDB connection ── Contributor: Moussa Toure ───────────────────────────
 const uri = "mongodb://team3:team3@localhost:27017";
 const client = new MongoClient(uri);
 
@@ -56,181 +47,120 @@ async function connectToMongoDB() {
     console.error("Error connecting to MongoDB:", error);
   }
 }
-
 connectToMongoDB();
 
-// Serve static assets
+// Static assets + health check routes
 app.use('/assets', express.static('public/assets'));
+app.get('/',      (req, res) => { res.status(200).send('Secure HTTPS'); console.log('Sending a response'); });
+app.get('/hello', (req, res) => { res.send('Secure HTTPS'); });
 
-// Health check
-app.get('/', (req, res) => {
-  res.status(200).send('Secure HTTPS');
-  console.log('Sending a response');
-});
+// ── Products routes ── Contributor: Sufyan Khan ───────────────────────────────
 
-app.get('/hello', (req, res) => {
-  res.send('Secure HTTPS');
-});
-
-// ----------------------------------------------------------------------------
-// Products routes
-// Contributor: Sufyan Khan
-// ----------------------------------------------------------------------------
-
-// GET /api/products — product.html loads the catalog from here
+// GET /api/products — return all products from MongoDB
 app.get('/api/products', async (req, res) => {
   try {
-    const database = client.db("team3DB");
-    const collection = database.collection("products");
-    const products = await collection.find().toArray();
-    console.log("Products fetched from MongoDB:", products);
-    res.status(200).json(products);
+    const db         = client.db("team3DB");
+    const collection = db.collection("products");
+    const products   = await collection.find({}).toArray();
+    res.json(products);
   } catch (error) {
     console.error("Error fetching products:", error);
-    res.status(500).json({ message: 'Failed to fetch products' });
+    res.status(500).json({ error: "Failed to fetch products" });
   }
 });
 
-// POST /api/products — product.html adds a new product
+// POST /api/products — save a new product
 app.post('/api/products', async (req, res) => {
-  const productData = req.body;
-  console.log('POST /api/products:', JSON.stringify(productData, null, 2));
-
-  if (
-    !productData ||
-    typeof productData !== 'object' ||
-    Array.isArray(productData) ||
-    Object.keys(productData).length === 0
-  ) {
-    return res.status(400).json({ message: 'Valid product JSON is required' });
-  }
-
   try {
-    const database = client.db("team3DB");
-    const collection = database.collection("products");
-    const result = await collection.insertOne(productData);
-    console.log("products document saved with _id:", result.insertedId);
-    res.status(201).json({
-      message: 'Product saved successfully',
-      insertedId: result.insertedId.toString()
-    });
+    const db         = client.db("team3DB");
+    const collection = db.collection("products");
+    const product    = req.body;
+    const result     = await collection.insertOne(product);
+    console.log("Product saved:", result.insertedId);
+    res.status(201).json({ message: "Product saved", id: result.insertedId });
   } catch (error) {
-    console.error("MongoDB insertion error:", error);
-    res.status(500).json({ message: 'Failed to save product' });
+    console.error("Error saving product:", error);
+    res.status(500).json({ error: "Failed to save product" });
   }
 });
 
-// ----------------------------------------------------------------------------
-// Orders route
-// Contributor: Sufyan Khan
-// ----------------------------------------------------------------------------
+// ── Orders route ── Contributor: Sufyan Khan ──────────────────────────────────
 
-// POST /api/order — shoppingcart.html posts the cart contents here
+// POST /api/order — save a cart checkout order
+// The cart is sent as an array, so we wrap it in an object for MongoDB
 app.post('/api/order', async (req, res) => {
-  const orderData = req.body;
-  console.log('Received order data:', JSON.stringify(orderData, null, 2));
-
   try {
-    const database = client.db("team3DB");
-    const collection = database.collection("orders");
-    const result = await collection.insertOne(orderData);
-    console.log("Order saved to MongoDB with ID:", result.insertedId);
-    res.status(200).json({
-      message: 'Order received and saved to MongoDB',
-      orderId: result.insertedId
-    });
+    const db         = client.db("team3DB");
+    const collection = db.collection("orders");
+    const orderData  = req.body;
+
+    // Wrap array in an object so MongoDB insertOne gets a valid document
+    const document = Array.isArray(orderData)
+      ? { items: orderData, createdAt: new Date() }
+      : { ...orderData,    createdAt: new Date() };
+
+    const result = await collection.insertOne(document);
+    console.log("Order saved:", result.insertedId);
+    res.status(201).json({ message: "Order saved", id: result.insertedId });
   } catch (error) {
-    console.error("Error saving order to MongoDB:", error);
-    res.status(500).json({ message: 'Failed to save order to MongoDB' });
+    console.error("Error saving order:", error);
+    res.status(500).json({ error: "Failed to save order" });
   }
 });
 
-// ----------------------------------------------------------------------------
-// Shoppers route
-// Contributor: Zuhan Kabeer
-// ----------------------------------------------------------------------------
+// ── Shoppers route ── Contributor: Zuhan Kabeer ───────────────────────────────
 
-// POST /api/shopper — signup.html posts new account registrations here
+// POST /api/shopper — register a new shopper account
 app.post('/api/shopper', async (req, res) => {
-  const shopperData = req.body;
-  console.log('Received shopper data:', JSON.stringify(shopperData, null, 2));
-
   try {
-    const database = client.db("team3DB");
-    const collection = database.collection("shoppers");
-    const result = await collection.insertOne(shopperData);
-    console.log("Shopper data saved to MongoDB with ID:", result.insertedId);
-    res.status(200).json({
-      message: 'Shopper registered and saved to MongoDB',
-      shopperId: result.insertedId
-    });
+    const db         = client.db("team3DB");
+    const collection = db.collection("shoppers");
+    const shopper    = req.body;
+    const result     = await collection.insertOne(shopper);
+    console.log("Shopper saved:", result.insertedId);
+    res.status(201).json({ message: "Shopper registered", id: result.insertedId });
   } catch (error) {
-    console.error("Error saving shopper to MongoDB:", error);
-    res.status(500).json({ message: 'Failed to save shopper to MongoDB' });
+    console.error("Error saving shopper:", error);
+    res.status(500).json({ error: "Failed to register shopper" });
   }
 });
 
-// ----------------------------------------------------------------------------
-// Shipping route
-// Contributor: Zuhan Kabeer
-// ----------------------------------------------------------------------------
+// ── Shipping route ── Contributor: Zuhan Kabeer ───────────────────────────────
 
-// POST /api/shipping — shipping.html posts address and delivery info here
+// POST /api/shipping — save shipping info
 app.post('/api/shipping', async (req, res) => {
-  const shippingData = req.body;
-  console.log('Received shipping data:', JSON.stringify(shippingData, null, 2));
-
   try {
-    const database = client.db("team3DB");
-    const collection = database.collection("shipping");
-    const result = await collection.insertOne(shippingData);
-    console.log("Shipping info saved to MongoDB with ID:", result.insertedId);
-    res.status(200).json({
-      message: 'Shipping info received and saved to MongoDB',
-      shippingId: result.insertedId
-    });
+    const db         = client.db("team3DB");
+    const collection = db.collection("shipping");
+    const shipping   = req.body;
+    const result     = await collection.insertOne({ ...shipping, createdAt: new Date() });
+    console.log("Shipping saved:", result.insertedId);
+    res.status(201).json({ message: "Shipping info saved", id: result.insertedId });
   } catch (error) {
-    console.error("Error saving shipping info to MongoDB:", error);
-    res.status(500).json({ message: 'Failed to save shipping info to MongoDB' });
+    console.error("Error saving shipping:", error);
+    res.status(500).json({ error: "Failed to save shipping info" });
   }
 });
 
-// ----------------------------------------------------------------------------
-// Returns route
-// Contributor: Zuhan Kabeer
-// ----------------------------------------------------------------------------
+// ── Returns route ── Contributor: Zuhan Kabeer ────────────────────────────────
 
-// POST /api/return — handles return requests
+// POST /api/return — log a return request
 app.post('/api/return', async (req, res) => {
-  const returnData = req.body;
-  console.log('Received return order data:', JSON.stringify(returnData, null, 2));
-
   try {
-    const database = client.db("team3DB");
-    const collection = database.collection("returns");
-    const result = await collection.insertOne(returnData);
-    console.log("Return order saved to MongoDB with ID:", result.insertedId);
-    res.status(200).json({
-      message: 'Return order received and saved to MongoDB',
-      returnId: result.insertedId
-    });
+    const db         = client.db("team3DB");
+    const collection = db.collection("returns");
+    const returnData = req.body;
+    const result     = await collection.insertOne({ ...returnData, createdAt: new Date() });
+    console.log("Return logged:", result.insertedId);
+    res.status(201).json({ message: "Return logged", id: result.insertedId });
   } catch (error) {
-    console.error("Error saving return order to MongoDB:", error);
-    res.status(500).json({ message: 'Failed to save return order to MongoDB' });
+    console.error("Error logging return:", error);
+    res.status(500).json({ error: "Failed to log return" });
   }
 });
 
-// ----------------------------------------------------------------------------
-// Start server
-// Contributor: Moussa Toure
-// ----------------------------------------------------------------------------
-
+// ── Start server ── Contributor: Moussa Toure ─────────────────────────────────
 const server = https.createServer(options, app);
-
-try {
-  server.listen(port, () => {
-    console.log(`Secure server is running on ${ipAddress}:${port}`);
-  });
-} catch (error) {
-  console.error("Error starting server:", error);
-}
+server.listen(port, () => {
+  console.log(`Secure server is running on ${ipAddress}:${port}`);
+});

@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 
@@ -17,21 +16,21 @@
     <!-- External CSS -->
     <link rel="stylesheet" href="style.css">
 
-    <!-- jQuery Library -->
+    <!-- jQuery -->
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 </head>
 
 <body>
 
-    <!-- Sufyan Khan: HTML structure, Bootstrap layout, product selection, shopping cart table, checkout layout, navigation, and shopping cart icon -->
+    <!-- Sufyan Khan: HTML structure, Bootstrap layout, navigation, and cart icon -->
 
     <header class="store-header">
         <h1>Soof's Wear Apparel</h1>
         <p>Style that fits you. Quality that lasts.</p>
 
-        <a href="shoppingcart.html" class="cart-icon"
-           aria-label="Shopping Cart">
+        <a href="shoppingcart.html" class="cart-icon" aria-label="Shopping Cart">
             <i class="bi bi-cart3"></i>
+            <span class="cart-badge" id="cartBadge" style="display:none"></span>
         </a>
 
         <nav>
@@ -45,68 +44,62 @@
         </nav>
     </header>
 
-    <main class="shopping-cart-page">
+    <main class="container my-5">
 
-        <h2 class="text-center mb-4">Shopping Cart</h2>
+        <h2 class="mb-4">Shopping Cart</h2>
 
-        <section class="cart-selection mb-4">
-            <label for="productSelect" class="form-label">
-                Select a Product
-            </label>
+        <!-- Product selection row -->
+        <div class="row mb-3 align-items-center">
+            <div class="col-md-6">
+                <select id="productSelect" class="form-select">
+                    <option value="">-- Select a product --</option>
+                </select>
+            </div>
+            <div class="col-md-auto mt-2 mt-md-0">
+                <button id="addProductBtn" class="btn btn-dark" onclick="addToCart()">
+                    Add Product
+                </button>
+            </div>
+        </div>
 
-            <select id="productSelect" class="form-select mb-3">
-                <option value="">-- Select a Product --</option>
-            </select>
+        <div id="cartMessage" class="text-danger mb-2"></div>
 
-            <button id="addProductBtn" type="button"
-                    class="btn btn-primary">
-                Add Product
-            </button>
+        <!-- Cart table -->
+        <table class="table table-bordered" id="cartTable">
+            <thead class="table-dark">
+                <tr>
+                    <th>Product ID</th>
+                    <th>Name</th>
+                    <th>Price</th>
+                    <th>Quantity</th>
+                    <th>Total</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="cartBody">
+                <!-- rows rendered by renderCart() -->
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="4" class="text-end fw-bold">Cart Total:</td>
+                    <td id="cartTotal" colspan="2">$0.00</td>
+                </tr>
+            </tfoot>
+        </table>
 
-            <p id="cartMessage" class="mt-3" aria-live="polite"></p>
-        </section>
-
-        <section class="table-responsive">
-            <table class="table table-bordered table-hover align-middle">
-                <thead>
-                    <tr>
-                        <th>Product ID</th>
-                        <th>Product Name</th>
-                        <th>Price</th>
-                        <th>Quantity</th>
-                        <th>Total</th>
-                        <th>Action</th>
-                    </tr>
-                </thead>
-
-                <tbody id="cartTableBody"></tbody>
-
-                <tfoot>
-                    <tr>
-                        <td colspan="4" class="text-end">
-                            <strong>Cart Total:</strong>
-                        </td>
-                        <td colspan="2">
-                            <strong id="cartTotal">$0.00</strong>
-                        </td>
-                    </tr>
-                </tfoot>
-            </table>
-        </section>
-
-        <section class="checkout-section mt-4">
-            <button id="checkoutBtn" type="button"
-                    class="btn btn-success">
+        <!-- Checkout section -->
+        <div class="d-flex align-items-center gap-3 mb-3">
+            <button id="checkoutBtn" class="btn btn-success" onclick="checkout()">
                 Checkout
             </button>
+            <span id="checkoutMessage" class="text-muted"></span>
+        </div>
 
-            <p id="checkoutMessage" class="mt-3" aria-live="polite"></p>
-        </section>
+        <!-- API feedback banner (hidden until checkout) -->
+        <div id="orderBanner" class="alert d-none" role="alert"></div>
 
-        <section class="cart-json-section mt-4">
-            <h3>Shopping Cart JSON Document</h3>
-            <pre id="cartJsonOutput" class="json-output"></pre>
-        </section>
+        <!-- JSON output for grading/demo -->
+        <pre id="cartJSON" class="mt-3"></pre>
 
     </main>
 
@@ -114,321 +107,223 @@
         <p>&copy; 2026 Soof's Wear Apparel</p>
     </footer>
 
-    <!-- Zuhan Kabeer: JavaScript quantity validation, quantity updates, product removal, and shopping cart total calculations. CSS styling and responsive design are implemented in style.css. -->
+
+    <!-- Zuhan Kabeer: Quantity validation, total calculation, and cart item removal -->
 
     <script>
-        const CART_STORAGE_KEY = "soofsShoppingCart";
 
-        function readStoredArray(key) {
-            try {
-                const value = JSON.parse(
-                    localStorage.getItem(key) || "[]"
-                );
+        const CART_KEY = "soofsShoppingCart";
 
-                return Array.isArray(value) ? value : [];
-            } catch (error) {
-                return [];
-            }
-        }
+        // Load cart from localStorage, default to empty array
+        let cart = JSON.parse(localStorage.getItem(CART_KEY)) || [];
 
-        let cart = readStoredArray(CART_STORAGE_KEY);
-
+        // Persist cart to localStorage
         function saveCart() {
-            localStorage.setItem(
-                CART_STORAGE_KEY,
-                JSON.stringify(cart)
-            );
+            localStorage.setItem(CART_KEY, JSON.stringify(cart));
         }
 
-        function formatMoney(amount) {
-            return "$" + Number(amount).toFixed(2);
+        // Remove an item from the cart by index
+        function removeItem(index) {
+            cart.splice(index, 1);
+            saveCart();
+            renderCart();
         }
 
-        function calculateCartTotal() {
-            let total = 0;
-
-            $.each(cart, function (index, item) {
-                total += Number(item.price) * Number(item.quantity);
-            });
-
-            return total;
-        }
-
-        function updateQuantity(productID, quantity) {
-            const newQuantity = Number(quantity);
-
-            if (!Number.isInteger(newQuantity) || newQuantity < 1) {
-                $("#cartMessage")
-                    .text("Quantity must be a whole number of at least 1.")
-                    .css("color", "red");
-
-                displayCart();
+        // Handle quantity change — validate and recalculate
+        function updateQuantity(index, value) {
+            let qty = parseInt(value);
+            if (isNaN(qty) || qty < 1 || !Number.isInteger(qty)) {
+                document.getElementById("cartMessage").textContent =
+                    "Quantity must be a whole number of at least 1.";
+                renderCart(); // reset display to previous valid value
                 return;
             }
-
-            $.each(cart, function (index, item) {
-                if (item.productId === productID) {
-                    item.quantity = newQuantity;
-                }
-            });
-
+            document.getElementById("cartMessage").textContent = "";
+            cart[index].quantity = qty;
+            cart[index].total    = parseFloat((cart[index].price * qty).toFixed(2));
             saveCart();
-            displayCart();
+            renderCart();
         }
 
-        function removeProduct(productID) {
-            cart = $.grep(cart, function (item) {
-                return item.productId !== productID;
+        // Render the cart table and update the total
+        function renderCart() {
+            let tbody = document.getElementById("cartBody");
+            tbody.innerHTML = "";
+
+            let grandTotal = 0;
+
+            cart.forEach(function (item, i) {
+                let row = document.createElement("tr");
+                row.innerHTML =
+                    "<td>" + item.id + "</td>" +
+                    "<td>" + item.name + "</td>" +
+                    "<td>$" + parseFloat(item.price).toFixed(2) + "</td>" +
+                    "<td><input type='number' class='form-control form-control-sm' style='width:80px;'" +
+                        " value='" + item.quantity + "' min='1'" +
+                        " onchange=\"updateQuantity(" + i + ", this.value)\"></td>" +
+                    "<td>$" + parseFloat(item.total).toFixed(2) + "</td>" +
+                    "<td><button class='btn btn-sm btn-outline-danger'" +
+                        " onclick=\"removeItem(" + i + ")\">Remove</button></td>";
+                tbody.appendChild(row);
+                grandTotal += item.total;
             });
 
-            saveCart();
-            displayCart();
-
-            $("#cartMessage")
-                .text("Product removed from the cart.")
-                .css("color", "green");
+            document.getElementById("cartTotal").textContent = "$" + grandTotal.toFixed(2);
         }
 
-        function displayCart() {
-            const tableBody = $("#cartTableBody");
-            tableBody.empty();
-
-            if (cart.length === 0) {
-                const row = $("<tr>");
-
-                $("<td>", {
-                    colspan: 6,
-                    text: "Your shopping cart is empty.",
-                    class: "text-center"
-                }).appendTo(row);
-
-                tableBody.append(row);
-            }
-
-            $.each(cart, function (index, item) {
-                const row = $("<tr>");
-
-                $("<td>").text(item.productId).appendTo(row);
-                $("<td>").text(item.productName).appendTo(row);
-                $("<td>").text(formatMoney(item.price)).appendTo(row);
-
-                const quantityInput = $("<input>", {
-                    type: "number",
-                    min: 1,
-                    step: 1,
-                    value: item.quantity,
-                    class: "form-control cart-quantity",
-                    "aria-label": "Quantity for " + item.productName
-                });
-
-                quantityInput.on("change", function () {
-                    updateQuantity(item.productId, $(this).val());
-                });
-
-                $("<td>").append(quantityInput).appendTo(row);
-
-                $("<td>")
-                    .text(formatMoney(item.price * item.quantity))
-                    .appendTo(row);
-
-                const removeButton = $("<button>", {
-                    type: "button",
-                    text: "Remove",
-                    class: "btn btn-danger btn-sm"
-                });
-
-                removeButton.on("click", function () {
-                    removeProduct(item.productId);
-                });
-
-                $("<td>").append(removeButton).appendTo(row);
-
-                tableBody.append(row);
-            });
-
-            $("#cartTotal").text(formatMoney(calculateCartTotal()));
-
-            $("#cartJsonOutput").text("");
-            $("#checkoutMessage").text("");
-        }
     </script>
 
-    <!-- Mousa Toure: jQuery product searching, adding products, localStorage integration, product validation, JSON generation, checkout behavior, and AJAX preparation -->
+
+    <!-- Moussa Toure: Product loading, add-to-cart logic, checkout, and API integration -->
 
     <script>
-        const PRODUCT_STORAGE_KEY = "soofsProducts";
 
-        let products = readStoredArray(PRODUCT_STORAGE_KEY);
+        const ORDER_API = 'https://ist256.up.ist.psu.edu:3003/api/order';
 
-        function getProductID(product) {
-            return String(
-                product.productID ??
-                product.productId ??
-                product.ProductID ??
-                ""
-            );
-        }
+        // Populate the product dropdown from localStorage
+        function loadProducts() {
+            let products = JSON.parse(localStorage.getItem("soofsProducts")) || [];
+            let select   = document.getElementById("productSelect");
 
-        function getProductName(product) {
-            return String(
-                product.productDescription ??
-                product.description ??
-                product.productName ??
-                product.productDesc ??
-                "Unnamed Product"
-            );
-        }
-
-        function getProductPrice(product) {
-            return Number(
-                product.productPrice ??
-                product.price ??
-                product.ProductPrice ??
-                0
-            );
-        }
-
-        function findProduct(productID) {
-            return $.grep(products, function (product) {
-                return getProductID(product) === productID;
-            })[0];
-        }
-
-        function loadProductDropdown() {
-            products = readStoredArray(PRODUCT_STORAGE_KEY);
-
-            $("#productSelect").empty();
-
-            $("#productSelect").append(
-                $("<option>", {
-                    value: "",
-                    text: "-- Select a Product --"
-                })
-            );
-
-            $.each(products, function (index, product) {
-                const productID = getProductID(product);
-
-                if (productID) {
-                    $("#productSelect").append(
-                        $("<option>", {
-                            value: productID,
-                            text: getProductName(product)
-                        })
-                    );
-                }
-            });
+            // Clear existing options except the placeholder
+            while (select.options.length > 1) {
+                select.remove(1);
+            }
 
             if (products.length === 0) {
-                $("#cartMessage")
-                    .text("No saved products found. Add products on the Product Management page first.")
-                    .css("color", "#555");
+                let opt = document.createElement("option");
+                opt.value    = "";
+                opt.textContent = "No products found — visit Product Management";
+                opt.disabled = true;
+                select.appendChild(opt);
+                return;
             }
+
+            products.forEach(function (p, i) {
+                let opt = document.createElement("option");
+                opt.value       = i;
+                opt.textContent = p.name + " — $" + parseFloat(p.price).toFixed(2);
+                select.appendChild(opt);
+            });
         }
 
-        function addProductToCart() {
-            const selectedID = $("#productSelect").val();
+        // Add the selected product to the cart
+        function addToCart() {
+            let select   = document.getElementById("productSelect");
+            let products = JSON.parse(localStorage.getItem("soofsProducts")) || [];
+            let msgEl    = document.getElementById("cartMessage");
 
-            if (!selectedID) {
-                $("#cartMessage")
-                    .text("Please select a product.")
-                    .css("color", "red");
+            if (select.value === "") {
+                msgEl.textContent = "Please select a product.";
                 return;
             }
+            msgEl.textContent = "";
 
-            const selectedProduct = findProduct(selectedID);
+            let product = products[parseInt(select.value)];
 
-            if (!selectedProduct) {
-                $("#cartMessage")
-                    .text("Product not found.")
-                    .css("color", "red");
-                return;
-            }
-
-            const price = getProductPrice(selectedProduct);
-
-            if (!Number.isFinite(price) || price < 0) {
-                $("#cartMessage")
-                    .text("Invalid product price.")
-                    .css("color", "red");
-                return;
-            }
-
-            const existingItem = $.grep(cart, function (item) {
-                return item.productId === selectedID;
-            })[0];
-
-            if (existingItem) {
-                existingItem.quantity += 1;
+            // If already in cart, increment quantity
+            let existing = cart.find(function (item) { return item.id === product.id; });
+            if (existing) {
+                existing.quantity++;
+                existing.total = parseFloat((existing.price * existing.quantity).toFixed(2));
             } else {
                 cart.push({
-                    productId: selectedID,
-                    productName: getProductName(selectedProduct),
-                    price: price,
-                    quantity: 1
+                    id:       product.id,
+                    name:     product.name,
+                    price:    parseFloat(product.price),
+                    quantity: 1,
+                    total:    parseFloat(product.price)
                 });
             }
 
             saveCart();
-            displayCart();
-
-            $("#cartMessage")
-                .text("Product added to cart.")
-                .css("color", "green");
+            renderCart();
         }
 
-        function createCartJSON() {
-            const cartDocument = $.map(cart, function (item) {
+        // Show banner above checkout button
+        function showOrderBanner(message, type) {
+            let banner = document.getElementById("orderBanner");
+            banner.className = "alert alert-" + type;
+            banner.textContent = message;
+            banner.classList.remove("d-none");
+        }
+
+        // Send cart to the Node.js API and POST to /api/order
+        function sendCartToAPI(cartItems, apiURL) {
+            return $.ajax({
+                url:         apiURL,
+                type:        "POST",
+                contentType: "application/json",
+                data:        JSON.stringify(cartItems)
+            });
+        }
+
+        // Checkout — build JSON, display it, and POST to MongoDB
+        function checkout() {
+            if (cart.length === 0) {
+                document.getElementById("checkoutMessage").textContent =
+                    "Your cart is empty.";
+                return;
+            }
+
+            document.getElementById("checkoutMessage").textContent = "";
+
+            // Build the JSON document shown on screen
+            let jsonDocument = cart.map(function (item) {
                 return {
-                    productId: item.productId,
-                    productName: item.productName,
-                    price: item.price,
+                    id:       item.id,
+                    name:     item.name,
+                    price:    item.price,
                     quantity: item.quantity,
-                    total: Number(
-                        (item.price * item.quantity).toFixed(2)
-                    )
+                    total:    item.total
                 };
             });
 
-            return JSON.stringify(cartDocument, null, 2);
+            document.getElementById("cartJSON").textContent =
+                JSON.stringify(jsonDocument, null, 4);
+
+            // Disable button while request is in flight
+            let btn = document.getElementById("checkoutBtn");
+            btn.disabled    = true;
+            btn.textContent = "Placing order...";
+
+            // POST to MongoDB via the API
+            sendCartToAPI(jsonDocument, ORDER_API)
+                .done(function (data) {
+                    showOrderBanner(
+                        "Order placed! Your items are on their way. " +
+                        "Check your shipping info at the Shipping page.",
+                        "success"
+                    );
+                    cart = [];
+                    saveCart();
+                    renderCart();
+                    document.getElementById("cartJSON").textContent = "";
+                })
+                .fail(function (err) {
+                    console.error("Order API error:", err);
+                    showOrderBanner(
+                        "Order saved locally, but could not reach the server. Try again later.",
+                        "warning"
+                    );
+                })
+                .always(function () {
+                    btn.disabled    = false;
+                    btn.textContent = "Checkout";
+                });
         }
 
-        function sendCartToAPI(jsonDocument, apiURL) {
-            return $.ajax({
-                url: apiURL,
-                type: "POST",
-                contentType: "application/json",
-                data: jsonDocument
-            });
-        }
+        // Cart badge
+        (function() {
+            let badge = document.getElementById("cartBadge");
+            let total = cart.reduce(function(s,i){return s+i.quantity;},0);
+            if (total > 0) { badge.textContent = total; badge.style.display = "flex"; }
+        })();
 
-        function checkout() {
-            if (cart.length === 0) {
-                $("#checkoutMessage")
-                    .text("Add at least one product before checkout.")
-                    .css("color", "red");
-                return;
-            }
+        // Init on page load
+        loadProducts();
+        renderCart();
 
-            const jsonDocument = createCartJSON();
-
-            $("#cartJsonOutput").text(jsonDocument);
-
-            $("#checkoutMessage")
-                .text("Shopping cart JSON document generated successfully.")
-                .css("color", "green");
-
-            // Future Node.js REST API integration:
-            // sendCartToAPI(jsonDocument, "YOUR_NODEJS_API_URL");
-        }
-
-        $(document).ready(function () {
-            loadProductDropdown();
-            displayCart();
-
-            $("#addProductBtn").on("click", addProductToCart);
-            $("#checkoutBtn").on("click", checkout);
-        });
     </script>
 
 </body>

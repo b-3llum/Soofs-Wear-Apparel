@@ -4,158 +4,187 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>Soof's Wear Apparel</title>
 
-    <!-- External CSS -->
-    <link rel="stylesheet" href="style.css">
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 
     <!-- Bootstrap Icons -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
 
-    <!-- Internal CSS -->
-    <style>
-        .special {
-            text-align: center;
-        }
-    </style>
+    <!-- Site CSS -->
+    <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
 
-    <!-- HEADER -->
-    <header class="store-header">
+<!-- ── HEADER ─────────────────────────────────────────────── -->
+<header class="store-header">
+    <div>
         <h1>Soof's Wear Apparel</h1>
         <p>Style that fits you. Quality that lasts.</p>
+    </div>
 
-        <a href="shoppingcart.html" class="cart-icon"
-           aria-label="Shopping Cart">
-            <i class="bi bi-cart3"></i>
-        </a>
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="index.html#shop">Shop</a>
+        <a href="index.html#about">About</a>
+        <a href="index.html#contact">Contact</a>
+        <a href="signup.html">Sign Up</a>
+        <a href="product.html">Product Management</a>
+        <a href="shipping.html">Shipping</a>
+    </nav>
 
-        <nav>
-            <a href="index.html">Home</a>
-            <a href="index.html#shop">Shop</a>
-            <a href="index.html#about">About</a>
-            <a href="index.html#contact">Contact</a>
-            <a href="signup.html">Sign Up</a>
-            <a href="product.html">Product Management</a>
-            <a href="shipping.html">Shipping</a>
-        </nav>
-    </header>
-
-
-    <!-- MAIN CONTENT -->
-    <main>
-
-        <!-- HOME SECTION -->
-        <section id="home" class="welcome">
-            <h2>Welcome to Soof's Wear Apparel</h2>
-
-            <p>
-                Discover stylish and comfortable clothing made for everyday wear.
-            </p>
-
-            <!-- INLINE CSS -->
-            <button style="background-color: black; color: white;">
-                Shop Now
-            </button>
-        </section>
+    <a href="shoppingcart.html" class="cart-icon" aria-label="Shopping Cart">
+        <i class="bi bi-cart3"></i>
+        <span class="cart-badge" id="cartBadge" style="display:none"></span>
+    </a>
+</header>
 
 
-        <!-- SHOP SECTION -->
-        <section id="shop">
-
-            <h2 class="special">Featured Clothing</h2>
-
-            <div class="products">
-
-                <!-- PRODUCT 1 -->
-                <article class="product">
-                    <img src="images/tshirt.jpeg" alt="Soof's Classic T-Shirt">
-
-                    <h3>Classic T-Shirt</h3>
-
-                    <p>
-                        A comfortable everyday t-shirt with a clean,
-                        modern design.
-                    </p>
-
-                    <strong>$15</strong>
-                </article>
+<!-- ── HERO ───────────────────────────────────────────────── -->
+<section class="hero" id="home">
+    <h2>Dress Better.<br>Feel Better.</h2>
+    <p>Clean, comfortable, everyday clothing — made to move with you.</p>
+    <a href="#shop" class="btn-hero">Shop the Collection</a>
+</section>
 
 
-                <!-- PRODUCT 2 -->
-                <article class="product">
-                    <img src="images/hoodie.jpeg" alt="Soof's Essential Hoodie">
+<!-- ── SHOP ───────────────────────────────────────────────── -->
+<section id="shop">
+    <h2 class="section-title">Featured Clothing</h2>
+    <p class="section-subtitle">Our most popular pieces, ready to ship.</p>
 
-                    <h3>Essential Hoodie</h3>
+    <div class="products">
 
-                    <p>
-                        A soft and stylish hoodie perfect for
-                        casual everyday outfits.
-                    </p>
-
-                    <strong>$30</strong>
-                </article>
-
-
-                <!-- PRODUCT 3 -->
-                <article class="product">
-                    <img src="images/joggers.jpeg" alt="Soof's Classic Joggers">
-
-                    <h3>Classic Joggers</h3>
-
-                    <p>
-                        Comfortable and versatile joggers designed
-                        for any casual look.
-                    </p>
-
-                    <strong>$25</strong>
-                </article>
-
+        <!-- T-Shirt -->
+        <article class="product">
+            <img src="images/tshirt.jpeg" alt="Soof's Classic T-Shirt">
+            <div class="product-info">
+                <h3>Classic T-Shirt</h3>
+                <p>A comfortable everyday t-shirt with a clean, modern design. Available in multiple colors.</p>
+                <div class="product-footer">
+                    <span class="product-price">$15.00</span>
+                    <button class="btn-add-cart"
+                        onclick="addToCart('TSHIRT-001', 'Classic T-Shirt', 15.00)">
+                        Add to Cart
+                    </button>
+                </div>
             </div>
+        </article>
 
-        </section>
+        <!-- Hoodie -->
+        <article class="product">
+            <img src="images/hoodie.jpeg" alt="Soof's Essential Hoodie">
+            <div class="product-info">
+                <h3>Essential Hoodie</h3>
+                <p>A soft, stylish hoodie perfect for casual everyday outfits. Heavyweight fleece.</p>
+                <div class="product-footer">
+                    <span class="product-price">$30.00</span>
+                    <button class="btn-add-cart"
+                        onclick="addToCart('HOODIE-001', 'Essential Hoodie', 30.00)">
+                        Add to Cart
+                    </button>
+                </div>
+            </div>
+        </article>
+
+        <!-- Joggers -->
+        <article class="product">
+            <img src="images/joggers.jpeg" alt="Soof's Classic Joggers">
+            <div class="product-info">
+                <h3>Classic Joggers</h3>
+                <p>Comfortable and versatile joggers designed for any casual look. Tapered fit.</p>
+                <div class="product-footer">
+                    <span class="product-price">$25.00</span>
+                    <button class="btn-add-cart"
+                        onclick="addToCart('JOGGERS-001', 'Classic Joggers', 25.00)">
+                        Add to Cart
+                    </button>
+                </div>
+            </div>
+        </article>
+
+    </div>
+</section>
 
 
-        <!-- ABOUT SECTION -->
-        <aside id="about">
-
-            <h2>About Soof's Wear</h2>
-
-            <p>
-                Soof's Wear Apparel is a clothing brand
-                focused on providing stylish, comfortable, and
-                affordable apparel for everyday life.
-            </p>
-
-        </aside>
+<!-- ── ABOUT ───────────────────────────────────────────────── -->
+<aside id="about">
+    <h2>About Soof's Wear</h2>
+    <p>
+        Soof's Wear Apparel is a clothing brand focused on providing stylish, comfortable,
+        and affordable apparel for everyday life. We believe great style shouldn't cost a fortune.
+    </p>
+</aside>
 
 
-        <!-- CONTACT SECTION -->
-        <section id="contact" class="contact">
-
-            <h2>Contact Us</h2>
-
-            <p>
-                Email: soofswear@swa.com
-            </p>
-
-        </section>
-
-    </main>
+<!-- ── CONTACT ────────────────────────────────────────────── -->
+<section id="contact">
+    <h2>Contact Us</h2>
+    <p>Questions? Reach us at <a href="mailto:soofswear@swa.com">soofswear@swa.com</a></p>
+</section>
 
 
-    <!-- FOOTER -->
-    <footer>
+<!-- ── FOOTER ─────────────────────────────────────────────── -->
+<footer>
+    <p>&copy; 2026 Soof's Wear Apparel. All rights reserved.</p>
+</footer>
 
-        <p>
-            &copy; 2026 Soof's Wear Apparel
-        </p>
 
-    </footer>
+<!-- ── TOAST ──────────────────────────────────────────────── -->
+<div id="toast"></div>
+
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    const CART_KEY = "soofsShoppingCart";
+
+    // Add a product to the cart in localStorage
+    function addToCart(id, name, price) {
+        let cart = JSON.parse(localStorage.getItem(CART_KEY)) || [];
+
+        let existing = cart.find(function(item) { return item.id === id; });
+        if (existing) {
+            existing.quantity++;
+            existing.total = parseFloat((existing.price * existing.quantity).toFixed(2));
+        } else {
+            cart.push({ id: id, name: name, price: price, quantity: 1, total: price });
+        }
+
+        localStorage.setItem(CART_KEY, JSON.stringify(cart));
+        updateCartBadge(cart);
+        showToast(name + " added to cart!");
+    }
+
+    // Update the cart count badge in the header
+    function updateCartBadge(cart) {
+        let badge = document.getElementById("cartBadge");
+        let total = cart.reduce(function(sum, item) { return sum + item.quantity; }, 0);
+        if (total > 0) {
+            badge.textContent = total;
+            badge.style.display = "flex";
+        } else {
+            badge.style.display = "none";
+        }
+    }
+
+    // Show a temporary toast notification
+    function showToast(message) {
+        let toast = document.getElementById("toast");
+        toast.textContent = message;
+        toast.classList.add("show");
+        setTimeout(function() { toast.classList.remove("show"); }, 2800);
+    }
+
+    // Set badge on page load
+    (function() {
+        let cart = JSON.parse(localStorage.getItem(CART_KEY)) || [];
+        updateCartBadge(cart);
+    })();
+</script>
 
 </body>
-
 </html>

@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en" ng-app="shippingApp">
 
@@ -32,9 +31,9 @@
         <h1>Soof's Wear Apparel</h1>
         <p>Style that fits you. Quality that lasts.</p>
 
-        <a href="shoppingcart.html" class="cart-icon"
-           aria-label="Shopping Cart">
+        <a href="shoppingcart.html" class="cart-icon" aria-label="Shopping Cart">
             <i class="bi bi-cart3"></i>
+            <span class="cart-badge" id="cartBadge" style="display:none"></span>
         </a>
 
         <nav>
@@ -51,6 +50,13 @@
     <main class="shipping-page" ng-controller="ShippingController">
 
         <h2 class="text-center mb-4">Shipping Carrier Information</h2>
+
+        <!-- API feedback banner -->
+        <div ng-show="apiMessage"
+             ng-class="'alert alert-' + apiMessageType"
+             role="alert">
+            {{ apiMessage }}
+        </div>
 
         <form name="shippingForm"
               ng-submit="submitShipping(shippingForm)"
@@ -118,10 +124,7 @@
             </div>
 
             <div class="mb-3">
-                <label for="carrier" class="form-label">
-                    Select a shipping carrier:
-                </label>
-
+                <label for="carrier" class="form-label">Select a shipping carrier:</label>
                 <select id="carrier"
                         name="carrier"
                         class="form-select"
@@ -132,7 +135,6 @@
                     <option value="UPS">UPS</option>
                     <option value="DHL">DHL</option>
                 </select>
-
                 <small class="shipping-error"
                        ng-show="submitted && shippingForm.carrier.$invalid">
                     Please select a shipping carrier.
@@ -140,10 +142,7 @@
             </div>
 
             <div class="mb-3">
-                <label for="method" class="form-label">
-                    Select a shipping method:
-                </label>
-
+                <label for="method" class="form-label">Select a shipping method:</label>
                 <select id="method"
                         name="method"
                         class="form-select"
@@ -154,25 +153,19 @@
                     <option value="2nd Day">2nd Day</option>
                     <option value="Ground">Ground</option>
                 </select>
-
                 <small class="shipping-error"
                        ng-show="submitted && shippingForm.method.$invalid">
                     Please select a shipping method.
                 </small>
             </div>
 
-            <button type="submit" class="btn btn-dark">
-                Submit
-            </button>
+            <button type="submit" class="btn btn-dark">Submit</button>
 
         </form>
 
-        <section class="shipping-json-section mt-4"
-                 ng-show="showJSON">
-
+        <section class="shipping-json-section mt-4" ng-show="showJSON">
             <h3>Shipping Information JSON:</h3>
             <pre class="json-output">{{ shippingInfoJSON | json }}</pre>
-
         </section>
 
     </main>
@@ -185,21 +178,19 @@
 
     <script>
         function validateShippingData(shipping) {
-            if (!shipping) {
-                return false;
-            }
+            if (!shipping) return false;
 
             const address = String(shipping.address || "").trim();
-            const city = String(shipping.city || "").trim();
-            const state = String(shipping.state || "").trim();
-            const zip = String(shipping.zip || "").trim();
+            const city    = String(shipping.city    || "").trim();
+            const state   = String(shipping.state   || "").trim();
+            const zip     = String(shipping.zip     || "").trim();
 
             const validCarriers = ["FedEx", "UPS", "DHL"];
-            const validMethods = ["Overnight", "2nd Day", "Ground"];
+            const validMethods  = ["Overnight", "2nd Day", "Ground"];
 
             return (
                 address.length > 0 &&
-                city.length > 0 &&
+                city.length    > 0 &&
                 /^[A-Za-z]{2}$/.test(state) &&
                 /^\d{5}(-\d{4})?$/.test(zip) &&
                 validCarriers.includes(shipping.carrierName) &&
@@ -208,50 +199,77 @@
         }
     </script>
 
-    <!-- Mousa Toure: AngularJS form handling, JSON generation, jQuery integration, and AJAX preparation -->
+    <!-- Moussa Toure: AngularJS form handling, JSON generation, jQuery AJAX integration -->
 
     <script>
+        const SHIPPING_API = 'https://ist256.up.ist.psu.edu:3003/api/shipping';
+        const CART_KEY     = "soofsShoppingCart";
+
+        // Cart badge
+        (function() {
+            let cart  = JSON.parse(localStorage.getItem(CART_KEY)) || [];
+            let badge = document.getElementById("cartBadge");
+            let total = cart.reduce(function(s, i) { return s + i.quantity; }, 0);
+            if (total > 0) { badge.textContent = total; badge.style.display = "flex"; }
+        })();
+
         const app = angular.module("shippingApp", []);
 
         app.controller("ShippingController", function ($scope) {
-            $scope.shipping = {};
-            $scope.submitted = false;
-            $scope.showJSON = false;
+            $scope.shipping      = {};
+            $scope.submitted     = false;
+            $scope.showJSON      = false;
+            $scope.apiMessage    = "";
+            $scope.apiMessageType = "info";
 
             $scope.submitShipping = function (form) {
-                $scope.submitted = true;
-                $scope.showJSON = false;
+                $scope.submitted  = true;
+                $scope.showJSON   = false;
+                $scope.apiMessage = "";
 
-                if (form.$invalid ||
-                    !validateShippingData($scope.shipping)) {
+                if (form.$invalid || !validateShippingData($scope.shipping)) {
                     return;
                 }
 
                 $scope.shippingInfoJSON = {
-                    address: $scope.shipping.address.trim(),
-                    city: $scope.shipping.city.trim(),
-                    state: $scope.shipping.state.trim().toUpperCase(),
-                    zip: $scope.shipping.zip.trim(),
-                    carrierName: $scope.shipping.carrierName,
+                    address:        $scope.shipping.address.trim(),
+                    city:           $scope.shipping.city.trim(),
+                    state:          $scope.shipping.state.trim().toUpperCase(),
+                    zip:            $scope.shipping.zip.trim(),
+                    carrierName:    $scope.shipping.carrierName,
                     shippingMethod: $scope.shipping.shippingMethod
                 };
 
                 $scope.showJSON = true;
 
-                localStorage.setItem(
-                    "soofsShipping",
-                    angular.toJson($scope.shippingInfoJSON)
-                );
+                // Save to localStorage
+                localStorage.setItem("soofsShipping", angular.toJson($scope.shippingInfoJSON));
+
+                // POST to MongoDB via the API
+                sendShippingToAPI($scope.shippingInfoJSON, SHIPPING_API)
+                    .done(function (data) {
+                        $scope.$apply(function () {
+                            $scope.apiMessage     = "Shipping info saved! Carrier: " + $scope.shippingInfoJSON.carrierName + " (" + $scope.shippingInfoJSON.shippingMethod + ")";
+                            $scope.apiMessageType = "success";
+                        });
+                    })
+                    .fail(function (err) {
+                        console.error("Shipping API error:", err);
+                        $scope.$apply(function () {
+                            $scope.apiMessage     = "Shipping info saved locally, but could not reach the server.";
+                            $scope.apiMessageType = "warning";
+                        });
+                    });
             };
         });
 
-        // Future AJAX integration with Node.js REST API.
+        // jQuery AJAX helper — sends shipping JSON to the Node.js REST API
         function sendShippingToAPI(shippingJSON, apiURL) {
             return $.ajax({
-                url: apiURL,
-                type: "POST",
+                url:         apiURL,
+                type:        "POST",
                 contentType: "application/json",
-                data: JSON.stringify(shippingJSON)
+                data:        JSON.stringify(shippingJSON)
             });
         }
     </script>
