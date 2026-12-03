@@ -4,187 +4,227 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Soof's Wear Apparel</title>
 
-    <!-- Bootstrap CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- External CSS -->
+    <link rel="stylesheet" href="style.css">
 
     <!-- Bootstrap Icons -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
 
-    <!-- Site CSS -->
-    <link rel="stylesheet" href="style.css">
+    <!-- jQuery Library: Mousa Toure -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+    <!-- Internal CSS -->
+    <style>
+        .special {
+            text-align: center;
+        }
+    </style>
 </head>
 
 <body>
 
-<!-- ── HEADER ─────────────────────────────────────────────── -->
-<header class="store-header">
-    <div>
+    <!-- HEADER -->
+    <header class="store-header">
         <h1>Soof's Wear Apparel</h1>
         <p>Style that fits you. Quality that lasts.</p>
-    </div>
 
-    <nav>
-        <a href="index.html">Home</a>
-        <a href="index.html#shop">Shop</a>
-        <a href="index.html#about">About</a>
-        <a href="index.html#contact">Contact</a>
-        <a href="signup.html">Sign Up</a>
-        <a href="product.html">Product Management</a>
-        <a href="shipping.html">Shipping</a>
-    </nav>
+        <a href="shoppingcart.html" class="cart-icon"
+           aria-label="Shopping Cart">
+            <i class="bi bi-cart3"></i>
+        </a>
 
-    <a href="shoppingcart.html" class="cart-icon" aria-label="Shopping Cart">
-        <i class="bi bi-cart3"></i>
-        <span class="cart-badge" id="cartBadge" style="display:none"></span>
-    </a>
-</header>
+        <nav>
+            <a href="index.html">Home</a>
+            <a href="index.html#shop">Shop</a>
+            <a href="index.html#about">About</a>
+            <a href="index.html#contact">Contact</a>
+            <a href="signup.html" id="accountLink">Sign Up / Log In</a>
+        </nav>
+    </header>
 
 
-<!-- ── HERO ───────────────────────────────────────────────── -->
-<section class="hero" id="home">
-    <h2>Dress Better.<br>Feel Better.</h2>
-    <p>Clean, comfortable, everyday clothing — made to move with you.</p>
-    <a href="#shop" class="btn-hero">Shop the Collection</a>
-</section>
+    <!-- MAIN CONTENT -->
+    <main>
+
+        <!-- HOME SECTION -->
+        <section id="home" class="welcome">
+            <h2>Welcome to Soof's Wear Apparel</h2>
+
+            <p>
+                Discover stylish and comfortable clothing made for everyday wear.
+            </p>
+
+            <!-- INLINE CSS -->
+            <button style="background-color: black; color: white;"
+                    onclick="location.href='#shop'">
+                Shop Now
+            </button>
+        </section>
 
 
-<!-- ── SHOP ───────────────────────────────────────────────── -->
-<section id="shop">
-    <h2 class="section-title">Featured Clothing</h2>
-    <p class="section-subtitle">Our most popular pieces, ready to ship.</p>
+        <!-- SHOP SECTION -->
+        <!-- Products are loaded from MongoDB (see the script at the bottom) -->
+        <section id="shop">
 
-    <div class="products">
+            <h2 class="special">Featured Clothing</h2>
 
-        <!-- T-Shirt -->
-        <article class="product">
-            <img src="images/tshirt.jpeg" alt="Soof's Classic T-Shirt">
-            <div class="product-info">
-                <h3>Classic T-Shirt</h3>
-                <p>A comfortable everyday t-shirt with a clean, modern design. Available in multiple colors.</p>
-                <div class="product-footer">
-                    <span class="product-price">$15.00</span>
-                    <button class="btn-add-cart"
-                        onclick="addToCart('TSHIRT-001', 'Classic T-Shirt', 15.00)">
-                        Add to Cart
-                    </button>
-                </div>
-            </div>
-        </article>
+            <p id="shopMessage" class="shop-message" aria-live="polite"></p>
 
-        <!-- Hoodie -->
-        <article class="product">
-            <img src="images/hoodie.jpeg" alt="Soof's Essential Hoodie">
-            <div class="product-info">
-                <h3>Essential Hoodie</h3>
-                <p>A soft, stylish hoodie perfect for casual everyday outfits. Heavyweight fleece.</p>
-                <div class="product-footer">
-                    <span class="product-price">$30.00</span>
-                    <button class="btn-add-cart"
-                        onclick="addToCart('HOODIE-001', 'Essential Hoodie', 30.00)">
-                        Add to Cart
-                    </button>
-                </div>
-            </div>
-        </article>
+            <div id="productList" class="products"></div>
 
-        <!-- Joggers -->
-        <article class="product">
-            <img src="images/joggers.jpeg" alt="Soof's Classic Joggers">
-            <div class="product-info">
-                <h3>Classic Joggers</h3>
-                <p>Comfortable and versatile joggers designed for any casual look. Tapered fit.</p>
-                <div class="product-footer">
-                    <span class="product-price">$25.00</span>
-                    <button class="btn-add-cart"
-                        onclick="addToCart('JOGGERS-001', 'Classic Joggers', 25.00)">
-                        Add to Cart
-                    </button>
-                </div>
-            </div>
-        </article>
-
-    </div>
-</section>
+        </section>
 
 
-<!-- ── ABOUT ───────────────────────────────────────────────── -->
-<aside id="about">
-    <h2>About Soof's Wear</h2>
-    <p>
-        Soof's Wear Apparel is a clothing brand focused on providing stylish, comfortable,
-        and affordable apparel for everyday life. We believe great style shouldn't cost a fortune.
-    </p>
-</aside>
+        <!-- ABOUT SECTION -->
+        <aside id="about">
+
+            <h2>About Soof's Wear</h2>
+
+            <p>
+                Soof's Wear Apparel is a clothing brand
+                focused on providing stylish, comfortable, and
+                affordable apparel for everyday life.
+            </p>
+
+        </aside>
 
 
-<!-- ── CONTACT ────────────────────────────────────────────── -->
-<section id="contact">
-    <h2>Contact Us</h2>
-    <p>Questions? Reach us at <a href="mailto:soofswear@swa.com">soofswear@swa.com</a></p>
-</section>
+        <!-- CONTACT SECTION -->
+        <section id="contact" class="contact">
+
+            <h2>Contact Us</h2>
+
+            <p>
+                Email: soofswear@swa.com
+            </p>
+
+        </section>
+
+    </main>
 
 
-<!-- ── FOOTER ─────────────────────────────────────────────── -->
-<footer>
-    <p>&copy; 2026 Soof's Wear Apparel. All rights reserved.</p>
+    <!-- FOOTER -->
+    <footer>
+
+        <p>
+            &copy; 2026 Soof's Wear Apparel
+        </p>
+
+        <!-- Photo credits for images that require attribution -->
+        <p class="photo-credits">
+            Photos via Wikimedia Commons:
+            flannel shirt by <a href="https://commons.wikimedia.org/wiki/File:Flanell_1.jpg">Ryj</a> (CC BY-SA 3.0),
+            canvas sneakers by <a href="https://commons.wikimedia.org/wiki/File:Oca-low-washed-black-contrast-thread-canvas-sneaker.png">CARIUMA</a> (CC BY-SA 4.0),
+            crew socks by <a href="https://commons.wikimedia.org/wiki/File:Bj%C3%B6rn_Borg_socks_1.jpg">W.carter</a> (CC BY-SA 4.0),
+            denim jacket and cargo pants (CC0).
+        </p>
+
+        <p class="admin-link"><a href="product.html">Store Admin</a></p>
 </footer>
 
 
-<!-- ── TOAST ──────────────────────────────────────────────── -->
-<div id="toast"></div>
+    <!-- STORE PRODUCTS AND ADD TO CART: Mousa Toure -->
+    <script>
+        const API_URL = "https://ist256.up.ist.psu.edu:3003/api";
+        const CART_KEY = "soofsShoppingCart";
 
-
-<!-- Bootstrap JS -->
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-
-<script>
-    const CART_KEY = "soofsShoppingCart";
-
-    // Add a product to the cart in localStorage
-    function addToCart(id, name, price) {
-        let cart = JSON.parse(localStorage.getItem(CART_KEY)) || [];
-
-        let existing = cart.find(function(item) { return item.id === id; });
-        if (existing) {
-            existing.quantity++;
-            existing.total = parseFloat((existing.price * existing.quantity).toFixed(2));
-        } else {
-            cart.push({ id: id, name: name, price: price, quantity: 1, total: price });
+        // Header: show "My Account" when logged in
+        if (localStorage.getItem("soofsShopper")) {
+            $("#accountLink").text("My Account");
         }
 
-        localStorage.setItem(CART_KEY, JSON.stringify(cart));
-        updateCartBadge(cart);
-        showToast(name + " added to cart!");
-    }
-
-    // Update the cart count badge in the header
-    function updateCartBadge(cart) {
-        let badge = document.getElementById("cartBadge");
-        let total = cart.reduce(function(sum, item) { return sum + item.quantity; }, 0);
-        if (total > 0) {
-            badge.textContent = total;
-            badge.style.display = "flex";
-        } else {
-            badge.style.display = "none";
+        function formatMoney(amount) {
+            return "$" + Number(amount).toFixed(2);
         }
-    }
 
-    // Show a temporary toast notification
-    function showToast(message) {
-        let toast = document.getElementById("toast");
-        toast.textContent = message;
-        toast.classList.add("show");
-        setTimeout(function() { toast.classList.remove("show"); }, 2800);
-    }
+        // Add one of a product to the cart (the Shopping Cart page reads it)
+        function addToCart(product) {
+            const cart = JSON.parse(localStorage.getItem(CART_KEY) || "[]");
 
-    // Set badge on page load
-    (function() {
-        let cart = JSON.parse(localStorage.getItem(CART_KEY)) || [];
-        updateCartBadge(cart);
-    })();
-</script>
+            const existingItem = $.grep(cart, function (item) {
+                return item.productId === product.productId;
+            })[0];
+
+            if (existingItem) {
+                existingItem.quantity += 1;
+            } else {
+                cart.push({
+                    productId: product.productId,
+                    productName: product.productDesc,
+                    price: Number(product.productPrice),
+                    quantity: 1
+                });
+            }
+
+            localStorage.setItem(CART_KEY, JSON.stringify(cart));
+        }
+
+        // Build one product card.
+        function createProductCard(product) {
+            const card = $("<article>", { class: "product" });
+
+            if (product.productImage) {
+                $("<img>", {
+                    src: product.productImage,
+                    alt: "Soof's " + product.productDesc
+                }).appendTo(card);
+            } else {
+                $("<div>", { class: "product-placeholder", "aria-hidden": "true" })
+                    .append($("<i>", { class: "bi bi-bag" }))
+                    .appendTo(card);
+            }
+
+            $("<h3>").text(product.productDesc).appendTo(card);
+            $("<p>").text(product.productDetails || product.productCategory || "").appendTo(card);
+            $("<strong>").text(formatMoney(product.productPrice)).appendTo(card);
+
+            const button = $("<button>", {
+                type: "button",
+                class: "add-to-cart",
+                text: "Add to Cart"
+            });
+
+            button.on("click", function () {
+                addToCart(product);
+
+                button.text("Added to Cart").prop("disabled", true);
+                setTimeout(function () {
+                    button.text("Add to Cart").prop("disabled", false);
+                }, 1200);
+            });
+
+            card.append(button);
+
+            return card;
+        }
+
+        // READ: load the products saved in MongoDB.
+        function loadProducts() {
+            $("#shopMessage").text("Loading products...");
+
+            $.ajax({ url: API_URL + "/products", type: "GET", dataType: "json", timeout: 10000 })
+                .done(function (products) {
+                    $("#productList").empty();
+
+                    $.each(products, function (index, product) {
+                        $("#productList").append(createProductCard(product));
+                    });
+
+                    $("#shopMessage").text(
+                        products.length === 0 ? "No products are available right now." : ""
+                    );
+                })
+                .fail(function () {
+                    $("#shopMessage").text("Products could not be loaded. Please refresh the page.");
+                });
+        }
+
+        $(document).ready(loadProducts);
+    </script>
 
 </body>
+
 </html>

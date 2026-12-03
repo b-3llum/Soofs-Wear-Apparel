@@ -1,13 +1,16 @@
+
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Product Management - Soof's Wear Apparel</title>
 
     <!-- Bootstrap CSS: Sufyan Khan -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
 
     <!-- Bootstrap Icons -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
@@ -15,125 +18,194 @@
     <!-- External CSS: Zuhan Kabeer -->
     <link rel="stylesheet" href="style.css">
 
-    <!-- jQuery Library: Moussa Toure -->
+    <!-- jQuery Library: Mousa Toure -->
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 </head>
 
 <body>
 
 <!-- HEADER -->
-<header class="store-header">
-    <div>
+    <header class="store-header">
         <h1>Soof's Wear Apparel</h1>
         <p>Style that fits you. Quality that lasts.</p>
-    </div>
 
-    <nav>
-        <a href="index.html">Home</a>
-        <a href="index.html#shop">Shop</a>
-        <a href="index.html#about">About</a>
-        <a href="index.html#contact">Contact</a>
-        <a href="signup.html">Sign Up</a>
-        <a href="product.html">Product Management</a>
-        <a href="shipping.html">Shipping</a>
-    </nav>
+        <a href="shoppingcart.html" class="cart-icon"
+           aria-label="Shopping Cart">
+            <i class="bi bi-cart3"></i>
+        </a>
 
-    <a href="shoppingcart.html" class="cart-icon" aria-label="Shopping Cart">
-        <i class="bi bi-cart3"></i>
-        <span class="cart-badge" id="cartBadge" style="display:none"></span>
-    </a>
-</header>
+        <nav>
+            <a href="index.html">Home</a>
+            <a href="index.html#shop">Shop</a>
+            <a href="index.html#about">About</a>
+            <a href="index.html#contact">Contact</a>
+            <a href="signup.html" id="accountLink">Sign Up / Log In</a>
+        </nav>
+    </header>
 
 
 <main class="product-page">
 
-    <!-- PRODUCT FORM: Sufyan Khan (HTML structure), Zuhan Kabeer (CSS) -->
+    <!-- HTML STRUCTURE AND BOOTSTRAP FORM: Sufyan Khan -->
     <section class="product-form-container">
 
-        <h2>Add / Edit Product</h2>
-
-        <!-- API feedback -->
-        <div id="apiBanner" class="alert d-none mb-3" role="alert"></div>
+        <h2>Product Management</h2>
 
         <form id="productForm">
 
+            <!-- Product ID -->
             <div class="mb-3">
-                <label for="productId" class="form-label">Product ID</label>
-                <input type="text" id="productId" name="productId" class="form-control" required>
+                <label for="productId" class="form-label">
+                    Product ID:
+                </label>
+
+                <input type="text"
+                       id="productId"
+                       name="productId"
+                       class="form-control"
+                       required>
             </div>
 
+            <!-- Product Description -->
             <div class="mb-3">
-                <label for="productName" class="form-label">Product Name</label>
-                <input type="text" id="productName" name="productName" class="form-control" required>
+                <label for="productDesc" class="form-label">
+                    Product Description:
+                </label>
+
+                <input type="text"
+                       id="productDesc"
+                       name="productDesc"
+                       class="form-control"
+                       required>
             </div>
 
+            <!-- Product Category -->
             <div class="mb-3">
-                <label for="productDesc" class="form-label">Product Description</label>
-                <input type="text" id="productDesc" name="productDesc" class="form-control" required>
-            </div>
+                <label for="productCategory" class="form-label">
+                    Product Category:
+                </label>
 
-            <div class="mb-3">
-                <label for="productCategory" class="form-label">Category</label>
-                <select id="productCategory" name="productCategory" class="form-select" required>
+                <select id="productCategory"
+                        name="productCategory"
+                        class="form-select"
+                        required>
+
                     <option value="">Select a category</option>
                     <option value="Men's Clothing">Men's Clothing</option>
                     <option value="Women's Clothing">Women's Clothing</option>
                     <option value="Accessories">Accessories</option>
+
                 </select>
             </div>
 
+            <!-- Product Unit of Measure -->
             <div class="mb-3">
-                <label for="productUOM" class="form-label">Unit of Measure</label>
-                <select id="productUOM" name="productUOM" class="form-select" required>
+                <label for="productUOM" class="form-label">
+                    Product Unit of Measure:
+                </label>
+
+                <select id="productUOM"
+                        name="productUOM"
+                        class="form-select"
+                        required>
+
                     <option value="">Select a unit</option>
                     <option value="Piece">Piece</option>
                     <option value="Pair">Pair</option>
                     <option value="Pack">Pack</option>
+
                 </select>
             </div>
 
+            <!-- Product Price -->
             <div class="mb-3">
-                <label for="productPrice" class="form-label">Price ($)</label>
-                <input type="number" id="productPrice" name="productPrice"
-                       class="form-control" min="0" step="0.01" required>
+                <label for="productPrice" class="form-label">
+                    Product Price:
+                </label>
+
+                <input type="number"
+                       id="productPrice"
+                       name="productPrice"
+                       class="form-control"
+                       min="0"
+                       step="0.01"
+                       required>
             </div>
 
+            <!-- Product Weight: Optional -->
             <div class="mb-3">
-                <label for="productWeight" class="form-label">Weight (optional)</label>
-                <input type="number" id="productWeight" name="productWeight"
-                       class="form-control" min="0" step="any">
+                <label for="productWeight" class="form-label">
+                    Product Weight:
+                </label>
+
+                <input type="number"
+                       id="productWeight"
+                       name="productWeight"
+                       class="form-control"
+                       min="0"
+                       step="any">
             </div>
 
-            <button type="submit" class="btn product-button w-100">Save Product</button>
+            <button type="submit"
+                    class="btn product-button w-100">
+                Save
+            </button>
 
         </form>
 
-        <p id="formMessage" class="mt-3 text-success fw-semibold" role="status"></p>
+        <p id="formMessage" class="mt-3" role="status"></p>
 
     </section>
 
 
-    <!-- SEARCH SECTION: Moussa Toure -->
+    <!-- JQUERY SEARCH: Mousa Toure -->
     <section class="product-search-section">
 
         <h2>Search Product</h2>
 
         <div class="mb-3">
-            <label for="searchProductId" class="form-label">Product ID</label>
-            <input type="text" id="searchProductId" class="form-control">
+            <label for="searchProductId" class="form-label">
+                Product ID:
+            </label>
+
+            <input type="text"
+                   id="searchProductId"
+                   class="form-control">
         </div>
 
-        <button type="button" id="searchButton" class="btn btn-outline-dark w-100">
+        <button type="button"
+                id="searchButton"
+                class="btn btn-outline-dark">
             Search
         </button>
 
-        <p id="searchMessage" class="mt-3" role="status"></p>
+        <button type="button"
+                id="viewAllButton"
+                class="btn btn-outline-dark">
+            View All Products
+        </button>
 
-        <h3 class="mt-4 mb-2" style="font-size:1rem;font-weight:600;">Product JSON</h3>
+        <h2 class="mt-4">Product Details</h2>
+
+        <p id="searchMessage" role="status"></p>
+
+        <!-- JSON PRODUCT DOCUMENT: Mousa Toure -->
+        <h3>JSON</h3>
+
         <pre id="jsonOutput" class="json-output"></pre>
 
-        <button type="button" id="updateButton" class="btn product-button w-100 mt-3">
-            Update Product
+        <!-- JQUERY UPDATE: Mousa Toure -->
+        <button type="button"
+                id="updateButton"
+                class="btn product-button w-100 mt-2">
+            Update
+        </button>
+
+        <!-- AJAX DELETE: Mousa Toure -->
+        <button type="button"
+                id="deleteButton"
+                class="btn btn-danger w-100 mt-2">
+            Delete
         </button>
 
     </section>
@@ -144,189 +216,323 @@
 <!-- FOOTER -->
 <footer>
     <p>&copy; 2026 Soof's Wear Apparel</p>
+    <p class="admin-link"><a href="product.html">Store Admin</a></p>
 </footer>
 
 
-<!-- JAVASCRIPT AND JQUERY: Moussa Toure -->
+<!-- JAVASCRIPT, JQUERY, AND AJAX: Mousa Toure -->
 <script>
 
-    const API_URL  = 'https://ist256.up.ist.psu.edu:3003/api/products';
-    const CART_KEY = "soofsShoppingCart";
+    // Products are stored in MongoDB through the Node.js REST API.
+    const API_URL = "https://ist256.up.ist.psu.edu:3003/api/products";
 
-    let products = [];
-    try {
-        products = JSON.parse(localStorage.getItem("soofsProducts")) || [];
-    } catch (e) {
-        products = [];
+    // Header: show "My Account" when logged in
+    if (localStorage.getItem("soofsShopper")) {
+        $("#accountLink").text("My Account");
     }
 
     let selectedProductId = "";
 
-    // ── Cart badge ────────────────────────────────────────────
-    (function() {
-        let cart  = JSON.parse(localStorage.getItem(CART_KEY)) || [];
-        let badge = document.getElementById("cartBadge");
-        let total = cart.reduce(function(s, i) { return s + i.quantity; }, 0);
-        if (total > 0) { badge.textContent = total; badge.style.display = "flex"; }
-    })();
 
-    // ── Helpers ───────────────────────────────────────────────
-    function findProduct(id) {
-        return products.find(function(p) { return p.productId === id; });
-    }
-
+    // Get product information from the form.
     function getProductFromForm() {
+
         let product = {
-            id:              $("#productId").val().trim(),
-            productId:       $("#productId").val().trim(),
-            name:            $("#productName").val().trim(),
-            productDesc:     $("#productDesc").val().trim(),
+            productId: $("#productId").val().trim(),
+            productDesc: $("#productDesc").val().trim(),
             productCategory: $("#productCategory").val(),
-            productUOM:      $("#productUOM").val(),
-            price:           Number($("#productPrice").val()),
-            productPrice:    Number($("#productPrice").val())
+            productUOM: $("#productUOM").val(),
+            productPrice: Number($("#productPrice").val())
         };
+
         let weight = $("#productWeight").val().trim();
-        if (weight !== "") { product.productWeight = Number(weight); }
+
+        // Only include weight when the user enters a value.
+        if (weight !== "") {
+            product.productWeight = Number(weight);
+        }
+
         return product;
+
     }
 
-    function displayJSON(product) {
-        $("#jsonOutput").text(JSON.stringify(product, null, 4));
-    }
 
-    function saveProducts() {
-        try {
-            localStorage.setItem("soofsProducts", JSON.stringify(products));
-            return true;
-        } catch (e) {
-            $("#formMessage").text("Unable to save in browser storage.").removeClass("text-success").addClass("text-danger");
+    // Check the form. Returns true when the product is valid.
+    function validateProduct(product) {
+
+        // Check required fields.
+        if (!$("#productForm")[0].checkValidity()) {
+            $("#productForm")[0].reportValidity();
             return false;
         }
-    }
 
-    function showApiBanner(msg, type) {
-        let b = document.getElementById("apiBanner");
-        b.className = "alert alert-" + type;
-        b.textContent = msg;
-        b.classList.remove("d-none");
-        setTimeout(function() { b.classList.add("d-none"); }, 4000);
-    }
+        // Validate price.
+        if (!Number.isFinite(product.productPrice) ||
+            product.productPrice < 0) {
 
-    // ── Save new product ──────────────────────────────────────
-    $("#productForm").on("submit", function(event) {
-        event.preventDefault();
+            $("#formMessage").text(
+                "Please enter a valid product price."
+            );
 
-        let product = getProductFromForm();
-
-        if (!this.checkValidity()) { this.reportValidity(); return; }
-
-        if (!Number.isFinite(product.productPrice) || product.productPrice < 0) {
-            $("#formMessage").text("Please enter a valid price.").addClass("text-danger");
-            return;
+            return false;
         }
 
+        // Validate optional weight.
         if (product.productWeight !== undefined &&
-            (!Number.isFinite(product.productWeight) || product.productWeight < 0)) {
-            $("#formMessage").text("Please enter a valid weight.").addClass("text-danger");
-            return;
+            (!Number.isFinite(product.productWeight) ||
+             product.productWeight < 0)) {
+
+            $("#formMessage").text(
+                "Please enter a valid product weight."
+            );
+
+            return false;
         }
 
-        if (findProduct(product.productId)) {
-            $("#formMessage").text("Product ID already exists. Search for it to update it.")
-                .removeClass("text-success").addClass("text-danger");
-            return;
-        }
+        return true;
 
-        products.push(product);
-        if (!saveProducts()) { products.pop(); return; }
+    }
 
-        selectedProductId = product.productId;
-        displayJSON(product);
-        $("#searchProductId").val(product.productId);
-        $("#formMessage").text("Product saved locally.").removeClass("text-danger").addClass("text-success");
-        $("#searchMessage").text("");
 
-        // POST to MongoDB
-        fetch(API_URL, {
-            method:  'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body:    JSON.stringify(product)
-        })
-        .then(function(r) { return r.json(); })
-        .then(function(data) {
-            showApiBanner("Product saved to database.", "success");
-        })
-        .catch(function(err) {
-            console.error("API error:", err);
-            showApiBanner("Saved locally — could not reach the server.", "warning");
-        });
+    // Display the selected product in the form.
+    function fillForm(product) {
 
-        this.reset();
-    });
-
-    // ── Search ────────────────────────────────────────────────
-    $("#searchButton").on("click", function() {
-        let productId = $("#searchProductId").val().trim();
-        if (productId === "") { $("#searchMessage").text("Please enter a Product ID."); return; }
-
-        let product = findProduct(productId);
-        if (!product) {
-            selectedProductId = "";
-            $("#jsonOutput").text("");
-            $("#searchMessage").text("Product not found. Save it first.");
-            return;
-        }
-
-        selectedProductId = product.productId;
         $("#productId").val(product.productId);
-        $("#productName").val(product.name || "");
         $("#productDesc").val(product.productDesc);
         $("#productCategory").val(product.productCategory);
         $("#productUOM").val(product.productUOM);
         $("#productPrice").val(product.productPrice);
-        $("#productWeight").val(product.productWeight === undefined ? "" : product.productWeight);
 
-        displayJSON(product);
-        $("#searchMessage").text("Product found.").css("color", "green");
-        $("#formMessage").text("");
+        $("#productWeight").val(
+            product.productWeight === undefined
+                ? ""
+                : product.productWeight
+        );
+
+    }
+
+
+    // Display a product as a formatted JSON document.
+    function displayJSON(product) {
+
+        $("#jsonOutput").text(
+            JSON.stringify(product, null, 4)
+        );
+
+    }
+
+
+    // Show the error message sent by the server.
+    function showError(xhr, selector) {
+
+        if (xhr.responseJSON && xhr.responseJSON.error) {
+            $(selector).text(xhr.responseJSON.error);
+        } else {
+            $(selector).text(
+                "Could not reach the server. Please try again."
+            );
+        }
+
+    }
+
+
+    // CREATE: save a new product.
+    $("#productForm").on("submit", function(event) {
+
+        event.preventDefault();
+
+        let product = getProductFromForm();
+
+        if (!validateProduct(product)) {
+            return;
+        }
+
+        let form = this;
+
+        $.ajax({
+            url: API_URL,
+            type: "POST",
+            contentType: "application/json",
+            data: JSON.stringify(product)
+        })
+        .done(function(savedProduct) {
+
+            selectedProductId = savedProduct.productId;
+
+            displayJSON(savedProduct);
+
+            $("#searchProductId").val(savedProduct.productId);
+
+            $("#formMessage").text(
+                "Product saved successfully."
+            );
+
+            $("#searchMessage").text("");
+
+            form.reset();
+
+        })
+        .fail(function(xhr) {
+            showError(xhr, "#formMessage");
+        });
+
     });
 
-    // ── Update ────────────────────────────────────────────────
+
+    // READ: search for a product by Product ID.
+    $("#searchButton").on("click", function() {
+
+        let productId = $("#searchProductId").val().trim();
+
+        if (productId === "") {
+
+            $("#searchMessage").text(
+                "Please enter a Product ID."
+            );
+
+            return;
+        }
+
+        $.ajax({
+            url: API_URL + "/" + encodeURIComponent(productId),
+            type: "GET"
+        })
+        .done(function(product) {
+
+            selectedProductId = product.productId;
+
+            fillForm(product);
+
+            displayJSON(product);
+
+            $("#searchMessage").text("Product found.");
+            $("#formMessage").text("");
+
+        })
+        .fail(function(xhr) {
+
+            selectedProductId = "";
+
+            $("#jsonOutput").text("");
+
+            if (xhr.status === 404) {
+                $("#searchMessage").text(
+                    "Product not found. Save the product first."
+                );
+            } else {
+                showError(xhr, "#searchMessage");
+            }
+
+        });
+
+    });
+
+
+    // READ: show every product in the database.
+    $("#viewAllButton").on("click", function() {
+
+        $.ajax({
+            url: API_URL,
+            type: "GET"
+        })
+        .done(function(products) {
+
+            displayJSON(products);
+
+            $("#searchMessage").text(
+                products.length + " product(s) found."
+            );
+
+        })
+        .fail(function(xhr) {
+            showError(xhr, "#searchMessage");
+        });
+
+    });
+
+
+    // UPDATE: save changes to the selected product.
     $("#updateButton").on("click", function() {
+
         if (selectedProductId === "") {
-            $("#searchMessage").text("Search for a product before updating.");
+
+            $("#searchMessage").text(
+                "Search for a saved product before updating it."
+            );
+
             return;
         }
 
         let product = getProductFromForm();
 
-        if (!$("#productForm")[0].checkValidity()) {
-            $("#productForm")[0].reportValidity();
+        if (!validateProduct(product)) {
             return;
         }
 
-        if (!Number.isFinite(product.productPrice) || product.productPrice < 0) {
-            $("#formMessage").text("Please enter a valid price.").addClass("text-danger");
+        $.ajax({
+            url: API_URL + "/" + encodeURIComponent(selectedProductId),
+            type: "PUT",
+            contentType: "application/json",
+            data: JSON.stringify(product)
+        })
+        .done(function(updatedProduct) {
+
+            selectedProductId = updatedProduct.productId;
+
+            $("#searchProductId").val(updatedProduct.productId);
+
+            displayJSON(updatedProduct);
+
+            $("#formMessage").text(
+                "Product updated successfully."
+            );
+
+            $("#searchMessage").text("");
+
+        })
+        .fail(function(xhr) {
+            showError(xhr, "#formMessage");
+        });
+
+    });
+
+
+    // DELETE: remove the selected product.
+    $("#deleteButton").on("click", function() {
+
+        if (selectedProductId === "") {
+
+            $("#searchMessage").text(
+                "Search for a saved product before deleting it."
+            );
+
             return;
         }
 
-        if (product.productId !== selectedProductId && findProduct(product.productId)) {
-            $("#formMessage").text("That Product ID is already in use.").addClass("text-danger");
-            return;
-        }
+        $.ajax({
+            url: API_URL + "/" + encodeURIComponent(selectedProductId),
+            type: "DELETE"
+        })
+        .done(function(deletedProduct) {
 
-        let index = products.findIndex(function(item) { return item.productId === selectedProductId; });
-        if (index === -1) { $("#formMessage").text("Product not found. Search again."); return; }
+            selectedProductId = "";
 
-        products[index] = product;
-        if (!saveProducts()) return;
+            $("#productForm")[0].reset();
+            $("#searchProductId").val("");
 
-        selectedProductId = product.productId;
-        $("#searchProductId").val(product.productId);
-        displayJSON(product);
-        $("#formMessage").text("Product updated.").removeClass("text-danger").addClass("text-success");
-        $("#searchMessage").text("");
+            displayJSON(deletedProduct);
+
+            $("#searchMessage").text(
+                "Product deleted successfully."
+            );
+
+            $("#formMessage").text("");
+
+        })
+        .fail(function(xhr) {
+            showError(xhr, "#searchMessage");
+        });
+
     });
 
 </script>

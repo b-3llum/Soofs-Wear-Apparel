@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en" ng-app="shippingApp">
 
@@ -5,7 +6,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Shipping Selection - Soof's Wear Apparel</title>
+    <title>Checkout - Soof's Wear Apparel</title>
 
     <!-- Bootstrap CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -31,9 +32,9 @@
         <h1>Soof's Wear Apparel</h1>
         <p>Style that fits you. Quality that lasts.</p>
 
-        <a href="shoppingcart.html" class="cart-icon" aria-label="Shopping Cart">
+        <a href="shoppingcart.html" class="cart-icon"
+           aria-label="Shopping Cart">
             <i class="bi bi-cart3"></i>
-            <span class="cart-badge" id="cartBadge" style="display:none"></span>
         </a>
 
         <nav>
@@ -41,156 +42,300 @@
             <a href="index.html#shop">Shop</a>
             <a href="index.html#about">About</a>
             <a href="index.html#contact">Contact</a>
-            <a href="signup.html">Sign Up</a>
-            <a href="product.html">Product Management</a>
-            <a href="shipping.html">Shipping</a>
+            <a href="signup.html" id="accountLink">Sign Up / Log In</a>
         </nav>
     </header>
 
     <main class="shipping-page" ng-controller="ShippingController">
 
-        <h2 class="text-center mb-4">Shipping Carrier Information</h2>
+        <h2 class="text-center mb-4" ng-hide="viewingReceipt">Checkout</h2>
 
-        <!-- API feedback banner -->
-        <div ng-show="apiMessage"
-             ng-class="'alert alert-' + apiMessageType"
-             role="alert">
-            {{ apiMessage }}
+        <p class="text-center" ng-show="!viewingReceipt && cart.length === 0">
+            Your cart is empty. <a href="index.html#shop">Continue shopping</a>
+        </p>
+
+        <div class="row g-4" ng-show="!viewingReceipt && cart.length > 0">
+
+            <!-- SHIPPING FORM -->
+            <div class="col-md-7">
+
+                <h3 class="mb-3">Shipping Information</h3>
+
+                <form name="shippingForm"
+                      ng-submit="placeOrder(shippingForm)"
+                      novalidate>
+
+                    <div class="mb-3">
+                        <label for="fullName" class="form-label">Full Name:</label>
+                        <input type="text"
+                               id="fullName"
+                               name="fullName"
+                               class="form-control"
+                               ng-model="shipping.fullName"
+                               required>
+                        <small class="shipping-error"
+                               ng-show="submitted && shippingForm.fullName.$invalid">
+                            Please enter the name for the delivery.
+                        </small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="address" class="form-label">Address:</label>
+                        <input type="text"
+                               id="address"
+                               name="address"
+                               class="form-control"
+                               ng-model="shipping.address"
+                               required>
+                        <small class="shipping-error"
+                               ng-show="submitted && shippingForm.address.$invalid">
+                            Please enter your shipping address.
+                        </small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="city" class="form-label">City:</label>
+                        <input type="text"
+                               id="city"
+                               name="city"
+                               class="form-control"
+                               ng-model="shipping.city"
+                               required>
+                        <small class="shipping-error"
+                               ng-show="submitted && shippingForm.city.$invalid">
+                            Please enter your city.
+                        </small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="state" class="form-label">State:</label>
+                        <input type="text"
+                               id="state"
+                               name="state"
+                               class="form-control"
+                               ng-model="shipping.state"
+                               maxlength="2"
+                               ng-pattern="/^[A-Za-z]{2}$/"
+                               placeholder="PA"
+                               required>
+                        <small class="shipping-error"
+                               ng-show="submitted && shippingForm.state.$invalid">
+                            Please enter a valid two-letter state abbreviation.
+                        </small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="zip" class="form-label">ZIP Code:</label>
+                        <input type="text"
+                               id="zip"
+                               name="zip"
+                               class="form-control"
+                               ng-model="shipping.zip"
+                               ng-pattern="/^\d{5}(-\d{4})?$/"
+                               placeholder="19001"
+                               required>
+                        <small class="shipping-error"
+                               ng-show="submitted && shippingForm.zip.$invalid">
+                            Please enter a valid ZIP code.
+                        </small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="carrier" class="form-label">
+                            Select a shipping carrier:
+                        </label>
+
+                        <select id="carrier"
+                                name="carrier"
+                                class="form-select"
+                                ng-model="shipping.carrierName"
+                                required>
+                            <option value="">-- Select Carrier --</option>
+                            <option value="FedEx">FedEx</option>
+                            <option value="UPS">UPS</option>
+                            <option value="DHL">DHL</option>
+                        </select>
+
+                        <small class="shipping-error"
+                               ng-show="submitted && shippingForm.carrier.$invalid">
+                            Please select a shipping carrier.
+                        </small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="method" class="form-label">
+                            Select a shipping method:
+                        </label>
+
+                        <select id="method"
+                                name="method"
+                                class="form-select"
+                                ng-model="shipping.shippingMethod"
+                                required>
+                            <option value="">-- Select Method --</option>
+                            <option value="Overnight">Overnight ($24.99)</option>
+                            <option value="2nd Day">2nd Day ($12.99)</option>
+                            <option value="Ground">Ground ($5.99, free over $75)</option>
+                        </select>
+
+                        <small class="shipping-error"
+                               ng-show="submitted && shippingForm.method.$invalid">
+                            Please select a shipping method.
+                        </small>
+                    </div>
+
+                    <button type="submit" class="btn btn-dark" ng-disabled="placing">
+                        Place Order
+                    </button>
+
+                    <p class="mt-3 text-danger" ng-show="errorMessage">{{ errorMessage }}</p>
+
+                </form>
+
+            </div>
+
+
+            <!-- ORDER SUMMARY: Mousa Toure -->
+            <div class="col-md-5">
+
+                <div class="order-summary">
+
+                    <h3 class="mb-3">Order Summary</h3>
+
+                    <table class="table table-sm">
+                        <tbody>
+                            <tr ng-repeat="item in cart">
+                                <td>{{ item.productName }} &times; {{ item.quantity }}</td>
+                                <td class="text-end">{{ item.price * item.quantity | currency }}</td>
+                            </tr>
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <td>Subtotal</td>
+                                <td class="text-end">{{ subtotal() | currency }}</td>
+                            </tr>
+                            <tr>
+                                <td>Shipping</td>
+                                <td class="text-end">
+                                    <span ng-show="shipping.shippingMethod">{{ shippingCost() | currency }}</span>
+                                    <span ng-hide="shipping.shippingMethod">Select a method</span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>Total</th>
+                                <th class="text-end">{{ subtotal() + shippingCost() | currency }}</th>
+                            </tr>
+                        </tfoot>
+                    </table>
+
+                    <a href="shoppingcart.html">Edit cart</a>
+
+                </div>
+
+            </div>
+
         </div>
 
-        <form name="shippingForm"
-              ng-submit="submitShipping(shippingForm)"
-              novalidate>
 
-            <div class="mb-3">
-                <label for="address" class="form-label">Address:</label>
-                <input type="text"
-                       id="address"
-                       name="address"
-                       class="form-control"
-                       ng-model="shipping.address"
-                       required>
-                <small class="shipping-error"
-                       ng-show="submitted && shippingForm.address.$invalid">
-                    Please enter your shipping address.
-                </small>
+        <!-- RECEIPT (after the order is placed, or shipping.html?order=SWA-1001): Mousa Toure -->
+        <p class="text-center text-danger" ng-show="receiptError">{{ receiptError }}</p>
+
+        <section ng-show="order">
+
+            <h2 class="text-center mb-2">Thank you for your order!</h2>
+            <p class="text-center mb-4">
+                Order number <strong id="orderNumber">{{ order.orderNumber }}</strong>
+            </p>
+
+            <div class="row mb-4">
+                <div class="col-sm-6">
+                    <h3 class="h5">Ship To</h3>
+                    <p id="shipTo">
+                        {{ order.shipping.fullName }}<br>
+                        {{ order.shipping.address }}<br>
+                        {{ order.shipping.city }}, {{ order.shipping.state }} {{ order.shipping.zip }}
+                    </p>
+                </div>
+                <div class="col-sm-6">
+                    <h3 class="h5">Order Details</h3>
+                    <p>
+                        Date: {{ order.createdAt | date:'medium' }}<br>
+                        Customer: {{ order.username }} ({{ order.email }})<br>
+                        Shipping: {{ order.shipping.carrierName }} {{ order.shipping.shippingMethod }}<br>
+                        Status: {{ order.status }}
+                    </p>
+                </div>
             </div>
 
-            <div class="mb-3">
-                <label for="city" class="form-label">City:</label>
-                <input type="text"
-                       id="city"
-                       name="city"
-                       class="form-control"
-                       ng-model="shipping.city"
-                       required>
-                <small class="shipping-error"
-                       ng-show="submitted && shippingForm.city.$invalid">
-                    Please enter your city.
-                </small>
+            <table class="table table-bordered align-middle">
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Price</th>
+                        <th>Quantity</th>
+                        <th class="text-end">Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr ng-repeat="item in order.items">
+                        <td>{{ item.productName }}</td>
+                        <td>{{ item.price | currency }}</td>
+                        <td>{{ item.quantity }}</td>
+                        <td class="text-end">{{ item.lineTotal | currency }}</td>
+                    </tr>
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="3" class="text-end">Subtotal</td>
+                        <td class="text-end">{{ order.subtotal | currency }}</td>
+                    </tr>
+                    <tr>
+                        <td colspan="3" class="text-end">Shipping</td>
+                        <td class="text-end" id="receiptShipping">{{ order.shippingCost === 0 ? 'Free' : (order.shippingCost | currency) }}</td>
+                    </tr>
+                    <tr>
+                        <th colspan="3" class="text-end">Total</th>
+                        <th class="text-end" id="receiptTotal">{{ order.total | currency }}</th>
+                    </tr>
+                </tfoot>
+            </table>
+
+            <div class="d-flex flex-wrap gap-2 no-print">
+                <button type="button" class="btn btn-dark" onclick="window.print()">Print Receipt</button>
+                <a href="signup.html" class="btn btn-outline-dark">My Account</a>
+                <a href="index.html#shop" class="btn btn-outline-dark">Continue Shopping</a>
             </div>
 
-            <div class="mb-3">
-                <label for="state" class="form-label">State:</label>
-                <input type="text"
-                       id="state"
-                       name="state"
-                       class="form-control"
-                       ng-model="shipping.state"
-                       maxlength="2"
-                       ng-pattern="/^[A-Za-z]{2}$/"
-                       placeholder="PA"
-                       required>
-                <small class="shipping-error"
-                       ng-show="submitted && shippingForm.state.$invalid">
-                    Please enter a valid two-letter state abbreviation.
-                </small>
-            </div>
-
-            <div class="mb-3">
-                <label for="zip" class="form-label">ZIP Code:</label>
-                <input type="text"
-                       id="zip"
-                       name="zip"
-                       class="form-control"
-                       ng-model="shipping.zip"
-                       ng-pattern="/^\d{5}(-\d{4})?$/"
-                       placeholder="19001"
-                       required>
-                <small class="shipping-error"
-                       ng-show="submitted && shippingForm.zip.$invalid">
-                    Please enter a valid ZIP code.
-                </small>
-            </div>
-
-            <div class="mb-3">
-                <label for="carrier" class="form-label">Select a shipping carrier:</label>
-                <select id="carrier"
-                        name="carrier"
-                        class="form-select"
-                        ng-model="shipping.carrierName"
-                        required>
-                    <option value="">-- Select Carrier --</option>
-                    <option value="FedEx">FedEx</option>
-                    <option value="UPS">UPS</option>
-                    <option value="DHL">DHL</option>
-                </select>
-                <small class="shipping-error"
-                       ng-show="submitted && shippingForm.carrier.$invalid">
-                    Please select a shipping carrier.
-                </small>
-            </div>
-
-            <div class="mb-3">
-                <label for="method" class="form-label">Select a shipping method:</label>
-                <select id="method"
-                        name="method"
-                        class="form-select"
-                        ng-model="shipping.shippingMethod"
-                        required>
-                    <option value="">-- Select Method --</option>
-                    <option value="Overnight">Overnight</option>
-                    <option value="2nd Day">2nd Day</option>
-                    <option value="Ground">Ground</option>
-                </select>
-                <small class="shipping-error"
-                       ng-show="submitted && shippingForm.method.$invalid">
-                    Please select a shipping method.
-                </small>
-            </div>
-
-            <button type="submit" class="btn btn-dark">Submit</button>
-
-        </form>
-
-        <section class="shipping-json-section mt-4" ng-show="showJSON">
-            <h3>Shipping Information JSON:</h3>
-            <pre class="json-output">{{ shippingInfoJSON | json }}</pre>
         </section>
 
     </main>
 
     <footer>
         <p>&copy; 2026 Soof's Wear Apparel</p>
+        <p class="admin-link"><a href="product.html">Store Admin</a></p>
     </footer>
 
     <!-- Zuhan Kabeer: Shipping form validation, required-field checks, and input integrity -->
 
     <script>
         function validateShippingData(shipping) {
-            if (!shipping) return false;
+            if (!shipping) {
+                return false;
+            }
 
+            const fullName = String(shipping.fullName || "").trim();
             const address = String(shipping.address || "").trim();
-            const city    = String(shipping.city    || "").trim();
-            const state   = String(shipping.state   || "").trim();
-            const zip     = String(shipping.zip     || "").trim();
+            const city = String(shipping.city || "").trim();
+            const state = String(shipping.state || "").trim();
+            const zip = String(shipping.zip || "").trim();
 
             const validCarriers = ["FedEx", "UPS", "DHL"];
-            const validMethods  = ["Overnight", "2nd Day", "Ground"];
+            const validMethods = ["Overnight", "2nd Day", "Ground"];
 
             return (
+                fullName.length > 0 &&
                 address.length > 0 &&
-                city.length    > 0 &&
+                city.length > 0 &&
                 /^[A-Za-z]{2}$/.test(state) &&
                 /^\d{5}(-\d{4})?$/.test(zip) &&
                 validCarriers.includes(shipping.carrierName) &&
@@ -199,79 +344,137 @@
         }
     </script>
 
-    <!-- Moussa Toure: AngularJS form handling, JSON generation, jQuery AJAX integration -->
+    <!-- Mousa Toure: AngularJS form handling, order summary, placing the order with AJAX, and the receipt -->
 
     <script>
-        const SHIPPING_API = 'https://ist256.up.ist.psu.edu:3003/api/shipping';
-        const CART_KEY     = "soofsShoppingCart";
+        const API_URL = "https://ist256.up.ist.psu.edu:3003/api";
+        const shopper = JSON.parse(localStorage.getItem("soofsShopper") || "null");
+        const orderNumber = new URLSearchParams(location.search).get("order");
 
-        // Cart badge
-        (function() {
-            let cart  = JSON.parse(localStorage.getItem(CART_KEY)) || [];
-            let badge = document.getElementById("cartBadge");
-            let total = cart.reduce(function(s, i) { return s + i.quantity; }, 0);
-            if (total > 0) { badge.textContent = total; badge.style.display = "flex"; }
-        })();
+        // Checkout and receipts need a logged-in shopper
+        if (!shopper) {
+            location.href = "signup.html?next=" + encodeURIComponent("shipping.html" + location.search);
+        } else {
+            $(function () { $("#accountLink").text("My Account"); });
+        }
+
+        // Shipping prices (the server uses the same prices in nodeMongo.js)
+        const SHIPPING_RATES = { "Overnight": 24.99, "2nd Day": 12.99, "Ground": 5.99 };
+        const FREE_GROUND_OVER = 75;
 
         const app = angular.module("shippingApp", []);
 
         app.controller("ShippingController", function ($scope) {
-            $scope.shipping      = {};
-            $scope.submitted     = false;
-            $scope.showJSON      = false;
-            $scope.apiMessage    = "";
-            $scope.apiMessageType = "info";
+            $scope.cart = JSON.parse(localStorage.getItem("soofsShoppingCart") || "[]");
+            $scope.submitted = false;
+            $scope.placing = false;
+            $scope.viewingReceipt = orderNumber !== null;
+            $scope.order = null;
 
-            $scope.submitShipping = function (form) {
-                $scope.submitted  = true;
-                $scope.showJSON   = false;
-                $scope.apiMessage = "";
+            // Fill in the address used last time
+            $scope.shipping = JSON.parse(localStorage.getItem("soofsShipping") || "{}");
 
-                if (form.$invalid || !validateShippingData($scope.shipping)) {
+            $scope.subtotal = function () {
+                let total = 0;
+                angular.forEach($scope.cart, function (item) {
+                    total += item.price * item.quantity;
+                });
+                return Math.round(total * 100) / 100;
+            };
+
+            $scope.shippingCost = function () {
+                const method = $scope.shipping.shippingMethod;
+
+                if (!method) {
+                    return 0;
+                }
+                if (method === "Ground" && $scope.subtotal() >= FREE_GROUND_OVER) {
+                    return 0;
+                }
+                return SHIPPING_RATES[method];
+            };
+
+            // READ: show the receipt for shipping.html?order=SWA-1001
+            if (shopper && orderNumber) {
+                $.ajax({ url: API_URL + "/orders/" + encodeURIComponent(orderNumber), type: "GET", dataType: "json", timeout: 10000 })
+                    .done(function (order) {
+                        $scope.$applyAsync(function () {
+                            if (order.shopperId === shopper._id) {
+                                $scope.order = order;
+                            } else {
+                                $scope.receiptError = "This order is not on your account.";
+                            }
+                        });
+                    })
+                    .fail(function (xhr) {
+                        $scope.$applyAsync(function () {
+                            $scope.receiptError = (xhr.responseJSON && xhr.responseJSON.error) || "The receipt could not be loaded.";
+                        });
+                    });
+            }
+
+            // CREATE: send the order to MongoDB, then show the receipt
+            $scope.placeOrder = function (form) {
+                $scope.submitted = true;
+                $scope.errorMessage = "";
+
+                if (form.$invalid ||
+                    !validateShippingData($scope.shipping)) {
                     return;
                 }
 
-                $scope.shippingInfoJSON = {
-                    address:        $scope.shipping.address.trim(),
-                    city:           $scope.shipping.city.trim(),
-                    state:          $scope.shipping.state.trim().toUpperCase(),
-                    zip:            $scope.shipping.zip.trim(),
-                    carrierName:    $scope.shipping.carrierName,
+                const shipping = {
+                    fullName: $scope.shipping.fullName.trim(),
+                    address: $scope.shipping.address.trim(),
+                    city: $scope.shipping.city.trim(),
+                    state: $scope.shipping.state.trim().toUpperCase(),
+                    zip: $scope.shipping.zip.trim(),
+                    carrierName: $scope.shipping.carrierName,
                     shippingMethod: $scope.shipping.shippingMethod
                 };
 
-                $scope.showJSON = true;
+                localStorage.setItem("soofsShipping", angular.toJson(shipping));
 
-                // Save to localStorage
-                localStorage.setItem("soofsShipping", angular.toJson($scope.shippingInfoJSON));
+                const order = {
+                    shopperId: shopper._id,
+                    items: $scope.cart.map(function (item) {
+                        return { productId: item.productId, productName: item.productName, quantity: item.quantity };
+                    }),
+                    shipping: shipping
+                };
 
-                // POST to MongoDB via the API
-                sendShippingToAPI($scope.shippingInfoJSON, SHIPPING_API)
-                    .done(function (data) {
-                        $scope.$apply(function () {
-                            $scope.apiMessage     = "Shipping info saved! Carrier: " + $scope.shippingInfoJSON.carrierName + " (" + $scope.shippingInfoJSON.shippingMethod + ")";
-                            $scope.apiMessageType = "success";
-                        });
-                    })
-                    .fail(function (err) {
-                        console.error("Shipping API error:", err);
-                        $scope.$apply(function () {
-                            $scope.apiMessage     = "Shipping info saved locally, but could not reach the server.";
-                            $scope.apiMessageType = "warning";
-                        });
+                $scope.placing = true;
+
+                $.ajax({
+                    url: API_URL + "/orders",
+                    type: "POST",
+                    contentType: "application/json",
+                    data: JSON.stringify(order),
+                    dataType: "json",
+                    timeout: 10000
+                })
+                .done(function (savedOrder) {
+                    // The order is placed: empty the cart and delete the saved cart
+                    localStorage.removeItem("soofsShoppingCart");
+                    $.ajax({ url: API_URL + "/carts/" + encodeURIComponent(shopper._id), type: "DELETE" });
+
+                    history.replaceState(null, "", "shipping.html?order=" + encodeURIComponent(savedOrder.orderNumber));
+
+                    $scope.$applyAsync(function () {
+                        $scope.cart = [];
+                        $scope.viewingReceipt = true;
+                        $scope.order = savedOrder;
+                        window.scrollTo(0, 0);
                     });
+                })
+                .fail(function (xhr) {
+                    $scope.$applyAsync(function () {
+                        $scope.placing = false;
+                        $scope.errorMessage = (xhr.responseJSON && xhr.responseJSON.error) || "We could not reach the store right now. Please try again.";
+                    });
+                });
             };
         });
-
-        // jQuery AJAX helper — sends shipping JSON to the Node.js REST API
-        function sendShippingToAPI(shippingJSON, apiURL) {
-            return $.ajax({
-                url:         apiURL,
-                type:        "POST",
-                contentType: "application/json",
-                data:        JSON.stringify(shippingJSON)
-            });
-        }
     </script>
 
 </body>
