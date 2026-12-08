@@ -54,13 +54,21 @@ app.use((req, res, next) => {
 // address: https://ist256.up.ist.psu.edu:3003/index.html
 // (my.up.ist.psu.edu blocks pages from calling any other server.)
 // The pages live in the repo folder next to this file; files that are not part
-// of the store (this server's code, the demo notes, the test plan) are hidden.
-const storeFolder = path.join(__dirname, 'Soofs-Wear-Apparel');
+// of the store (server scripts, notes, the test plan, node_modules) are hidden.
+// Look for index.html in the repo folder (either spelling), then next to this file.
+const storeFolder = ['Soofs-Wear-Apparel', 'soofs-wear-apparel', '.']
+  .map((folder) => path.resolve(__dirname, folder))
+  .find((folder) => fs.existsSync(path.join(folder, 'index.html')));
+if (storeFolder) {
+  console.log(`Serving storefront pages from ${storeFolder}`);
+} else {
+  console.log(`Storefront pages not found: put index.html next to ${__filename} or in ${__dirname}/Soofs-Wear-Apparel`);
+}
 app.use((req, res, next) => {
-  if (/^\/(nodeMongo\.js|DEMO\.md|.*\.xlsx)$/i.test(req.path)) return res.sendStatus(404);
+  if (/^\/([^/]+\.js|[^/]+\.md|[^/]+\.xlsx|package(-lock)?\.json|node_modules(\/.*)?)$/i.test(req.path)) return res.sendStatus(404);
   next();
 });
-app.use(express.static(storeFolder));
+if (storeFolder) app.use(express.static(storeFolder));
 
 // Invalid JSON in a request body
 app.use((err, req, res, next) => {
