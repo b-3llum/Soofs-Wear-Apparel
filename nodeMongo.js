@@ -24,6 +24,7 @@
 const express = require('express');
 const https = require('https');
 const fs = require('fs');
+const path = require('path');
 const crypto = require('crypto');
 const { MongoClient, ObjectId } = require('mongodb');
 
@@ -47,6 +48,19 @@ app.use((req, res, next) => {
   if (req.method === 'OPTIONS') return res.sendStatus(200);
   next();
 });
+
+// ── Storefront pages ── Contributor: Moussa Toure ────────────────────────────
+// Serve the HTML/CSS/JS from this server so the pages and the API share one
+// address: https://ist256.up.ist.psu.edu:3003/index.html
+// (my.up.ist.psu.edu blocks pages from calling any other server.)
+// The pages live in the repo folder next to this file; files that are not part
+// of the store (this server's code, the demo notes, the test plan) are hidden.
+const storeFolder = path.join(__dirname, 'Soofs-Wear-Apparel');
+app.use((req, res, next) => {
+  if (/^\/(nodeMongo\.js|DEMO\.md|.*\.xlsx)$/i.test(req.path)) return res.sendStatus(404);
+  next();
+});
+app.use(express.static(storeFolder));
 
 // Invalid JSON in a request body
 app.use((err, req, res, next) => {
